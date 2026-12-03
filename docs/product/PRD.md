@@ -1,6 +1,6 @@
 # Product requirements — HelpDesk Lite
 
-Status: approved for build. Budget envelope: ₹20,000.
+Status: approved for build. Budget envelope: ₹31,000.
 
 ## Business problem
 SMBs can't afford Zendesk ₹2000/agent. The original business claims are supplied assumptions, not independently validated market statistics.

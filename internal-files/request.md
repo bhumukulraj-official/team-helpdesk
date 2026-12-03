@@ -23,8 +23,8 @@ Knowledge base + ticket + WhatsApp bot (like Intercom lite).
 - **F4:** Send email updates with one optional WhatsApp deep link.
 
 ## Budget the request would carry
-- Proposed: ₹20,000
-- Same amount in paise for `POST /requests`: 2000000
+- Proposed: ₹31,000
+- Same amount in paise for `POST /requests`: 3100000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set
