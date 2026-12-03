@@ -1,33 +1,36 @@
 # Testing and acceptance — HelpDesk Lite
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use approved synthetic articles, customers, agents and an email provider sandbox/test recipient. Every case needs fixture, environment, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Publish searchable help articles | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Let customers open support tickets | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Provide agent inbox with status and replies | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Send email updates with one optional WhatsApp deep link | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `open → assigned → waiting_customer → resolved → reopened_or_closed` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one article cannot corrupt related ticket records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Separate ticket ownership from staff role.
-- Redact secrets in support content.
-- No bot in baseline without knowledge approval.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| HD-F1-P / HD-F1-F | Publish/search articles | **Pass:** an authorized author publishes a valid article and permitted users find it with safe highlighted/search results. | **Fail:** invalid/unsafe article is rejected; drafts/private articles are not public; search failure is retryable; customer/agent cannot publish without authorization. |
+| HD-F2-P / HD-F2-F | Open ticket | **Pass:** a verified customer creates a ticket with valid subject/body/attachment and sees the reference. | **Fail:** invalid attachment, over-limit text or failed save preserves safe fields and creates no partial ticket; anonymous/other-customer/cross-business access is denied; secrets are redacted from logs. |
+| HD-F3-P / HD-F3-F | Agent inbox/ownership/replies | **Pass:** an agent is assigned, transitions status and posts a public reply/internal note; customer sees only the public thread. | **Fail:** invalid transition/stale version is rejected; customer cannot assign/change status/see notes; agent cannot access another business or admin functions; failed reply does not change status. |
+| HD-F4-P / HD-F4-F | Email update + deep link | **Pass:** an approved ticket event sends one email with provider status and, if enabled, a validated non-sensitive WhatsApp deep link. | **Fail:** provider denial/timeout/rate limit leaves visible retry state and no false sent status; retry does not duplicate; worker cannot change ticket/template; no WhatsApp API is called. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, permission and retry checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including unassign, customer reply, resolve, reopen and terminal close.
+- Test ticket version conflicts on concurrent assignment/status/reply and confirm internal notes never leak to the customer.
+- Replay the same ticket event and simulate email timeout after acceptance; confirm one logical email and consistent status.
+- Verify the deep link is https, allowlisted and contains no ticket ID, token or sensitive text; disabled mode renders no link.
+
+## Security and operational checks
+
+- Customer cannot read another customer's ticket; agent cannot access another business; admin-only functions are enforced server-side.
+- Attachments are private and type/size checked; logs/exports exclude secrets and unapproved support content.
+- Staging smoke, backup restore and one representative article/ticket/reply/email verification are recorded before M3. Email sandbox versus live evidence is labelled.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, cross-customer access or data-loss defect is accepted. The business owner approves F1–F4, roles/transitions, email/deep-link policy and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, provider mode, result, timestamp and reviewer |
+| Ticket evidence | Ticket/version, owner/status transition, public/internal message separation |
+| Email evidence | Template/version, sanitized provider status, retry/idempotency and deep-link validation |
+| Handover | Accepted limitations, retention owner and client signatory |

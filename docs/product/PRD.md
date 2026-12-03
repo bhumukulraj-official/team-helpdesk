@@ -1,6 +1,6 @@
 # Product requirements — HelpDesk Lite
 
-Status: approved for build. Budget envelope: ₹31,000.
+Status: proposed for client confirmation. Budget envelope: ₹31,000. BRD, per-feature behavior and open decisions: `PILOT_SPEC.md`.
 
 ## Business problem
 SMBs can't afford Zendesk ₹2000/agent. The original business claims are supplied assumptions, not independently validated market statistics.
@@ -27,12 +27,13 @@ Domain lifecycle proposal: `open → assigned → waiting_customer → resolved 
 - For asynchronous actions, show queued/failed/retry state rather than an incorrect success message. No silent data loss or duplicate external action on a retried input.
 
 ## Dependencies and launch constraints
-- Separate ticket ownership from staff role.
-- Redact secrets in support content.
-- No bot in baseline without knowledge approval.
+- Separate ticket ownership from staff role. Internal notes are never customer-visible.
+- Redact secrets in support content and logs.
+- The request's WhatsApp bot is explicitly re-scoped to one optional validated WhatsApp deep link; a full bot is a later priced phase and no WhatsApp API is called.
+- The client supplies email provider/templates, roles, ticket transitions, article permissions and attachment/redaction rules (`PILOT_SPEC.md` §3).
 
 ## Non-functional baseline
-Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable primary screens where a web UI is included. Baseline workload is one business and the explicit limits above, not an unlimited multi-tenant SaaS. Availability, response-time and recovery SLAs are not sold at this price.
+Use HTTPS, server-side secrets, least-privileged role access, private attachments, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable primary screens. Baseline workload is one business and the explicit limits above, not an unlimited multi-tenant SaaS. Availability, response-time and recovery SLAs are not sold at this price.
 
 ## Decisions required before build
-Confirm actual client, user roles, permission matrix, sample inputs, provider eligibility, allowed data processing region, consent/retention policy, expected volume and acceptance signatory. Confirm whether original claims deferred by SCOPE.md need a separately priced phase.
+See `PILOT_SPEC.md` §3. HD-01 through HD-06 and HD-08 are unresolved build/acceptance blockers; HD-09 is a commercial gate. HD-07 records the proposed client re-scope from a WhatsApp bot to an optional deep link at ₹31,000.

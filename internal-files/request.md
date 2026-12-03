@@ -16,6 +16,8 @@ SMBs can't afford Zendesk ₹2000/agent. The original business claims are suppli
 ## Build concept
 Knowledge base + ticket + WhatsApp bot (like Intercom lite).
 
+**Delivery review (proposed, not client-approved):** the ₹31,000 pilot delivers the knowledge base, tickets, email updates and one optional WhatsApp deep link. No full bot or WhatsApp API sending is included; that later phase needs a written client re-scope, provider contract and revised price.
+
 ## Requirements
 - **F1:** Publish searchable help articles.
 - **F2:** Let customers open support tickets.

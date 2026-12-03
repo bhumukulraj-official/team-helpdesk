@@ -28,8 +28,15 @@ Quote line items on the studio API use rupees.
 Intercom replacement, full WhatsApp chatbot, omnichannel contact center, SLA guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| HD-01 roles/article visibility/ticket ownership | Client support lead | Open — blocker | M1; blocks access |
+| HD-02 ticket transitions/reopen/assignment/internal notes | Client support lead | Open — blocker | M1; blocks tickets |
+| HD-03 email provider/sender/templates/retry/status | Client support lead + provider | Open — blocker | M1; blocks email |
+| HD-04 WhatsApp deep-link target/text/enablement | Client support lead | Open — blocker | M1; blocks deep link |
+| HD-05 attachment limits/secret redaction/retention | Client support lead | Open — blocker | M1; blocks attachment security |
+| HD-06 article search fields/ranking/visibility | Client support lead | Open — blocker | M1; blocks articles |
+| HD-08 acceptance signatory and article/ticket fixtures | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| HD-07 request wording re-scoped from WhatsApp bot to optional deep link at ₹31,000 | Studio lead + Client owner | Resolved for this pilot, client sign-off required | Written in PRD/SCOPE/request; full bot later |
+| HD-09 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

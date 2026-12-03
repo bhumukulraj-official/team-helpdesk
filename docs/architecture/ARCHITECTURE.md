@@ -1,40 +1,48 @@
 # Architecture — HelpDesk Lite
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹31,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Explicit decisions are in `ADR.md`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹31,000 envelope realistic. The list originally suggests: `Next.js, Node.js, PostgreSQL, Socket.io`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → article, ticket, reply → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with one email-provider integration.** Modules: identity/roles → article publishing/search → customer tickets/attachments → agent inbox/ownership/status/replies/internal notes → email update queue/status → optional WhatsApp deep link → audit/error handling. Every mutation passes server-side validation and business/role authorization. No WhatsApp bot or message-send API exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: article/ticket input → validation/visibility → persisted ticket/message → assignment/status transition → approved email job → provider status. Email work is queued with bounded retries; ticket transitions are synchronous and version-checked. A provider failure leaves visible retryable state and never false sent status.
 
-## Conceptual data model
-- `Article(slug,published)`
-- `Ticket(customerId,subject,priority,status)`
-- `Reply(ticketId,authorId,body)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Article(id,businessId,title,body,visibility,status,publishedBy,publishedAt)` — Admin/authorized author read/write; Customer/anonymous read published public only.
+- `Ticket(id,businessId,customerId,subject,status,ownerId,version,createdAt,updatedAt)` — Customer read/create own; Agent read/update assigned/queue; Admin read/write/reassign; Worker read.
+- `TicketMessage(id,ticketId,authorId,visibility,body,attachmentKey,createdAt)` — Customer read/create public on own; Agent read/create public/internal; Admin read; Worker read. Internal notes are filtered server-side.
+- `EmailUpdate(id,ticketId,eventId,templateVersion,recipient,providerMessageId,status,attempts,sanitizedError)` — Agent/Admin read/retry; Worker create/update. Unique ticket event + template version.
+- `ProviderEvent(id,businessId,providerEventId,payloadHash,processedAt)` — Worker create; unique provider event ID where callbacks exist.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Admin read; service append. Redact attachment secrets and message bodies.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Foreign keys prevent cross-business/customer/ticket relationships. Attachments are private and referenced by key. Exact indexes/retention are implemented after HD-01 to HD-06 close.
 
 ## State flow and invariants
+
 `open → assigned → waiting_customer → resolved → reopened_or_closed`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Valid assignment: `open → assigned`; unassignment returns to `open` with an audit reason.
+- Agent requests customer input: `assigned → waiting_customer`; customer reply returns to `assigned`.
+- Agent resolution: `assigned|waiting_customer → resolved`; customer reopen within the approved window returns to `assigned`/`reopened_or_closed` per policy.
+- Closure is terminal except an authorized reopen; every transition is version-checked and audited.
+- Email failure does not roll back a valid ticket transition; it remains visible for retry.
+
+Reject actions that do not apply to the current state and use version guards on competing assignment/status/reply mutations. Replaying an email event must not duplicate an external effect. No preview or article view changes ticket state.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-business scope. Every article, ticket, message, attachment and email query checks business and customer/role scope; public routes expose only published public articles.
+- Use one maintained auth mechanism with secure sessions. Customers see only their own tickets; agents see permitted queues; admins manage roles/articles; worker cannot change ticket content/ownership.
+- Store attachments privately with type/size checks and authorized downloads. Sanitize article/ticket rich text, validate email/deep-link targets and parameterize database access.
+- Redact secrets in support content and logs. Record audit entries for publish, assignment, status, reply, email and denied attempts.
+- Use synthetic tickets and email test mode until production approval. Agree retention/backup and provider terms before real customer data.
 
 ## Product-specific safety / design decisions
-- Separate ticket ownership from staff role.
-- Redact secrets in support content.
-- No bot in baseline without knowledge approval.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Ticket ownership is separate from staff role; internal notes are never customer-visible.
+- Email is the only outbound provider. The WhatsApp option is a validated deep link, not a bot.
+- Secrets in support content are redacted from logs; no SLA guarantee is made.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `ADR.md`.
