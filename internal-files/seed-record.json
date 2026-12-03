@@ -1,0 +1,129 @@
+{
+  "repoName": "team-helpdesk",
+  "lane": "team",
+  "productName": "HelpDesk Lite",
+  "displayTitle": "HelpDesk Lite - Branded Support Portal",
+  "sourceFolder": "nestlancer-documentation/projects/45-helpdesk-lite",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "HelpDesk Lite - Branded Support Portal",
+    "description": "SMBs can't afford Zendesk ₹2000/agent. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Knowledge base + ticket + WhatsApp bot (like Intercom lite).",
+    "intendedBuyer": "SaaS Startup",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 20000,
+      "proposedPaise": 2000000,
+      "minPaise": 2000000,
+      "maxPaise": 2000000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Publish searchable help articles.",
+      "F2: Let customers open support tickets.",
+      "F3: Provide agent inbox with status and replies.",
+      "F4: Send email updates with one optional WhatsApp deep link."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 20000,
+    "totalPaise": 2000000,
+    "pilotLabel": "bounded pilot MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 4000,
+        "unitPricePaise": 400000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 11000,
+        "unitPricePaise": 1100000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 3000,
+        "unitPricePaise": 300000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 2000,
+        "unitPricePaise": 200000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 10000,
+        "paise": 1000000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 10000,
+        "paise": 1000000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Intercom replacement, full WhatsApp chatbot, omnichannel contact center, SLA guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed HelpDesk Lite pilot for SaaS Startup",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Separate ticket ownership from staff role.",
+      "Redact secrets in support content.",
+      "No bot in baseline without knowledge approval."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
